@@ -1,0 +1,22 @@
+name: PR title
+
+# The repository is squash-merged, so this title becomes the commit message on `main`,
+# which is what release-please parses. No token is needed: the title comes from the event
+# payload, so the job declares no permissions, checks nothing out and uses no action.
+on:
+  pull_request:
+    types: [opened, edited, synchronize, reopened]
+
+permissions: {}
+
+jobs:
+  conventional-commit:
+    name: Conventional Commit
+    runs-on: ubuntu-latest
+    steps:
+      - name: Validate the pull request title
+        env:
+          TITLE: ${{ github.event.pull_request.title }}
+        run: |
+          pattern='^(feat|fix|deps|perf|revert|docs|style|refactor|test|build|ci|chore)(\([a-z0-9._/-]+\))?!?: .+'
+          printf '%s\n' "$TITLE" | grep -Eq "$pattern" || { echo "::error::PR title must follow Conventional Commits, e.g. feat(scope): summary"; exit 1; }
